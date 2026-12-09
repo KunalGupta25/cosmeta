@@ -2,122 +2,183 @@
 
 {% block title %}Cosmeta: Incarnate - Home{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+{% endblock %}
+
 {% block content %}
-<section class="hero">
-    <div class="hero-content">
-        <h1 class="hero-title">Cosmeta: Incarnate</h1>
-        <p class="hero-subtitle">Embark on a journey through realms of magic and mystery</p>
-        {% if current_user.is_authenticated %}
-            {% if current_user.reading_progress %}
-                <a href="{{ url_for('chapter', chapter_id=current_user.reading_progress[-1].chapter_id) }}" class="cta-button">Continue Reading</a>
-            {% else %}
-                <a href="{{ url_for('chapter', chapter_id=1) }}" class="cta-button">Start Reading</a>
-            {% endif %}
-        {% else %}
-            <a href="{{ url_for('login') }}" class="cta-button">Sign in to Read</a>
-        {% endif %}
-    </div>
-</section>
-
-<section class="latest-chapters">
-    <div class="section-header">
-        <h2>Latest Chapters</h2>
-        <div class="section-divider"></div>
-    </div>
-    
-    <div class="chapter-grid">
-        {% for chapter in latest_chapters %}
-        <div class="chapter-card">
-            <div class="chapter-image">
-                {% if chapter.cover_image %}
-                    <img src="{{ url_for('static', filename='uploads/' + chapter.cover_image) }}" alt="{{ chapter.title }}">
+<div class="cosmos-home">
+    <div class="cosmos-progress" aria-hidden="true"></div>
+    <section class="cosmos-hero" id="top">
+        <div class="cosmos-hero__sky" aria-hidden="true"></div>
+        <div class="cosmos-hero__copy">
+            <p class="cosmos-eyebrow"><span></span> An ever-expanding universe</p>
+            <h1 class="cosmos-hero__title">Somewhere,<br>between <em>stars</em><br>and stories.</h1>
+            <p class="cosmos-hero__description">A living world of wonder, waiting for you to turn the first page.</p>
+            {% if current_user.is_authenticated %}
+                {% if current_user.reading_progress %}
+                    <a href="{{ url_for('chapter', chapter_id=current_user.reading_progress[-1].chapter_id) }}" class="cosmos-button">Continue your journey <span aria-hidden="true">↗</span></a>
                 {% else %}
-                    <div class="default-cover">
-                        <i class="fas fa-book-open"></i>
-                    </div>
+                    <a href="{{ url_for('chapter', chapter_id=1) }}" class="cosmos-button">Begin the story <span aria-hidden="true">↗</span></a>
                 {% endif %}
-                
-                {% if chapter.created_at > now - timedelta(hours=24) and not current_user.is_supporter %}
-                    <div class="supporter-badge">
-                        <i class="fas fa-crown"></i>
-                        <span>Supporter</span>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="cosmos-button">Step into the story <span aria-hidden="true">↗</span></a>
+            {% endif %}
+            <button class="cosmos-theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false">
+                <span class="cosmos-theme-toggle__icon" aria-hidden="true">☼</span>
+                <span class="cosmos-theme-toggle__label">Light the page</span>
+            </button>
+        </div>
+        <div class="cosmos-orbit-scene" aria-hidden="true">
+            <div class="cosmos-orbit cosmos-orbit--one"></div>
+            <div class="cosmos-orbit cosmos-orbit--two"></div>
+            <div class="cosmos-orbit cosmos-orbit--three"></div>
+            <div class="cosmos-planet">
+                <div class="cosmos-planet__surface"></div>
+                <div class="cosmos-planet__glow"></div>
+                <img class="cosmos-planet__mark" src="{{ url_for('static', filename='images/logo.png') }}" alt="">
+            </div>
+            <span class="cosmos-moon cosmos-moon--one"></span>
+            <span class="cosmos-moon cosmos-moon--two"></span>
+            <span class="cosmos-moon cosmos-moon--three"></span>
+        </div>
+        <a class="cosmos-scroll-cue" href="#universe"><span>Scroll to explore</span><i aria-hidden="true"></i></a>
+        <span class="cosmos-hero__index" aria-hidden="true">01 / 04</span>
+    </section>
+
+    <section class="cosmos-intro cosmos-section" id="universe">
+        <div class="cosmos-section__inner cosmos-intro__layout">
+            <div class="cosmos-intro__marker cosmos-reveal">
+                <span class="cosmos-section-number">01</span>
+                <span class="cosmos-marker-line"></span>
+                <span class="cosmos-eyebrow">The universe</span>
+            </div>
+            <div class="cosmos-intro__body cosmos-reveal">
+                <p class="cosmos-kicker">Not just a book. A world.</p>
+                <h2>Every chapter opens<br>a <em>new horizon.</em></h2>
+                <p class="cosmos-body-copy">Follow the story as it unfolds across strange worlds and quiet moments. Read at your own pace, find your place in the cosmos, and come back whenever the stars call.</p>
+                <a class="cosmos-text-link" href="{{ url_for('chapters') }}">Explore all chapters <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="cosmos-constellation cosmos-reveal" aria-hidden="true">
+                <span class="cosmos-constellation__star star-a"></span>
+                <span class="cosmos-constellation__star star-b"></span>
+                <span class="cosmos-constellation__star star-c"></span>
+                <span class="cosmos-constellation__star star-d"></span>
+                <span class="cosmos-constellation__star star-e"></span>
+                <span class="cosmos-constellation__line line-a"></span>
+                <span class="cosmos-constellation__line line-b"></span>
+                <span class="cosmos-constellation__line line-c"></span>
+                <span class="cosmos-constellation__line line-d"></span>
+                <span class="cosmos-constellation__caption">A map of things yet to come</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="cosmos-chapters cosmos-section" id="chapters">
+        <div class="cosmos-section__inner">
+            <div class="cosmos-chapters__heading cosmos-reveal">
+                <div>
+                    <p class="cosmos-kicker">Fresh from the observatory</p>
+                    <h2>New transmissions</h2>
+                </div>
+                <a class="cosmos-text-link" href="{{ url_for('chapters') }}">All chapters <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="cosmos-chapter-grid">
+                {% for chapter in latest_chapters %}
+                <article class="cosmos-chapter-card cosmos-reveal">
+                    <a class="cosmos-chapter-card__link" href="{{ url_for('chapter', chapter_id=chapter.id) }}" aria-label="Read {{ chapter.title }}">
+                        <div class="cosmos-chapter-card__art">
+                            {% if chapter.cover_image %}
+                                <img src="{{ url_for('static', filename='uploads/' + chapter.cover_image) }}" alt="" loading="lazy">
+                            {% else %}
+                                <div class="cosmos-chapter-card__planet" aria-hidden="true"></div>
+                            {% endif %}
+                            <span class="cosmos-chapter-card__number">CH. {{ "%02d"|format(chapter.sequence) }}</span>
+                            {% if chapter.created_at > now - timedelta(hours=24) and not current_user.is_supporter %}
+                                <span class="cosmos-chapter-card__badge"><i class="fas fa-crown" aria-hidden="true"></i> Supporter</span>
+                            {% endif %}
+                        </div>
+                        <div class="cosmos-chapter-card__info">
+                            <p class="cosmos-chapter-card__date">{{ chapter.created_at.strftime('%b %d, %Y') }}</p>
+                            <h3>{{ chapter.title }}</h3>
+                            <span class="cosmos-chapter-card__read">
+                                {% if chapter.created_at > now - timedelta(hours=24) and not current_user.is_supporter %}
+                                    <i class="fas fa-lock" aria-hidden="true"></i> Supporter access
+                                {% else %}
+                                    Read chapter <span aria-hidden="true">↗</span>
+                                {% endif %}
+                            </span>
+                        </div>
+                    </a>
+                </article>
+                {% else %}
+                <div class="cosmos-empty-state cosmos-reveal">
+                    <div class="cosmos-empty-state__art" aria-hidden="true">
+                        <span class="cosmos-empty-state__orbit"></span>
+                        <span class="cosmos-empty-state__planet"></span>
+                        <span class="cosmos-empty-state__spark cosmos-empty-state__spark--one"></span>
+                        <span class="cosmos-empty-state__spark cosmos-empty-state__spark--two"></span>
                     </div>
+                    <div class="cosmos-empty-state__copy">
+                        <p class="cosmos-kicker">Signal pending</p>
+                        <h3>The next chapter is still taking shape.</h3>
+                        <span>Our story is just beyond the horizon. Check back soon for a new transmission.</span>
+                        <a class="cosmos-text-link" href="{{ url_for('chapters') }}">Visit the chapter archive <span aria-hidden="true">↗</span></a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <section class="cosmos-ritual cosmos-section">
+        <div class="cosmos-section__inner cosmos-ritual__layout">
+            <div class="cosmos-ritual__visual cosmos-reveal" aria-hidden="true">
+                <div class="cosmos-book">
+                    <div class="cosmos-book__cover">
+                        <span class="cosmos-book__sigil">✳</span>
+                        <span class="cosmos-book__title">A WORLD<br>UNWRITTEN</span>
+                        <span class="cosmos-book__rule"></span>
+                    </div>
+                    <div class="cosmos-book__pages"></div>
+                    <div class="cosmos-book__shadow"></div>
+                </div>
+                <span class="cosmos-ritual__orbit"></span>
+            </div>
+            <div class="cosmos-ritual__copy cosmos-reveal">
+                <p class="cosmos-kicker">Your place among the stars</p>
+                <h2>Pick up where<br>the <em>universe</em> left off.</h2>
+                <p class="cosmos-body-copy">Your reading progress follows you from chapter to chapter. Settle in, find your next page, and let the rest of the universe wait.</p>
+                <div class="cosmos-ritual__features">
+                    <span><i aria-hidden="true">✦</i> Your progress, remembered</span>
+                    <span><i aria-hidden="true">✦</i> A community of fellow explorers</span>
+                </div>
+                {% if current_user.is_authenticated %}
+                    <a class="cosmos-button cosmos-button--quiet" href="{{ url_for('chapters') }}">Find your next chapter <span aria-hidden="true">↗</span></a>
+                {% else %}
+                    <a class="cosmos-button cosmos-button--quiet" href="{{ url_for('login') }}">Join the journey <span aria-hidden="true">↗</span></a>
                 {% endif %}
             </div>
-            <div class="chapter-info">
-                <h3 class="chapter-title">{{ chapter.title }}</h3>
-                <p class="chapter-meta">Chapter {{ chapter.sequence }} • {{ chapter.created_at.strftime('%b %d, %Y') }}</p>
-                <a href="{{ url_for('chapter', chapter_id=chapter.id) }}" class="read-button">
-                    {% if chapter.created_at > now - timedelta(hours=24) and not current_user.is_supporter %}
-                        <i class="fas fa-lock"></i> Supporter Only
-                    {% else %}
-                        <i class="fas fa-book-reader"></i> Read Now
-                    {% endif %}
-                </a>
-            </div>
         </div>
-        {% else %}
-        <div class="no-chapters">
-            <p>No chapters available yet. Check back soon!</p>
-        </div>
-        {% endfor %}
-    </div>
-    
-    <div class="view-all-container">
-        <a href="{{ url_for('chapters') }}" class="view-all-button">
-            <i class="fas fa-book"></i> View All Chapters
-        </a>
-    </div>
-</section>
+    </section>
 
-<section class="features">
-    <div class="section-header">
-        <h2>Features</h2>
-        <div class="section-divider"></div>
-    </div>
-    
-    <div class="features-grid">
-        <div class="feature-card">
-            <div class="feature-icon">
-                <i class="fas fa-book"></i>
-            </div>
-            <h3>Immersive Reading</h3>
-            <p>Enjoy a clean, distraction-free reading experience designed for fantasy novels.</p>
+    <section class="cosmos-finale cosmos-section">
+        <div class="cosmos-finale__stars" aria-hidden="true"></div>
+        <div class="cosmos-finale__content cosmos-reveal">
+            <p class="cosmos-eyebrow"><span></span> Your story starts here</p>
+            <h2>Look up.<br><em>Then begin.</em></h2>
+            <p>There are worlds waiting just beyond the next page.</p>
+            {% if current_user.is_authenticated %}
+                <a class="cosmos-button" href="{{ url_for('chapters') }}">Explore the chapters <span aria-hidden="true">↗</span></a>
+            {% else %}
+                <a class="cosmos-button" href="{{ url_for('login') }}">Enter Cosmeta <span aria-hidden="true">↗</span></a>
+            {% endif %}
         </div>
-        
-        <div class="feature-card">
-            <div class="feature-icon">
-                <i class="fas fa-crown"></i>
-            </div>
-            <h3>Supporter Benefits</h3>
-            <p>Get early access to new chapters and exclusive content by becoming a supporter.</p>
-        </div>
-        
-        <div class="feature-card">
-            <div class="feature-icon">
-                <i class="fas fa-comments"></i>
-            </div>
-            <h3>Community</h3>
-            <p>Discuss chapters with other readers and share your thoughts with the author.</p>
-        </div>
-        
-        <div class="feature-card">
-            <div class="feature-icon">
-                <i class="fas fa-bookmark"></i>
-            </div>
-            <h3>Progress Tracking</h3>
-            <p>Your reading progress is automatically saved, so you can always pick up where you left off.</p>
-        </div>
-    </div>
-</section>
+        <a class="cosmos-back-top" href="#top">Back to the beginning ↑</a>
+    </section>
+</div>
+{% endblock %}
 
-<section class="cta-section">
-    <div class="cta-content">
-        <h2>Join Our Discord Community</h2>
-        <p>Connect with other readers, get notified about new chapters, and unlock supporter benefits.</p>
-        <a href="#" class="discord-button">
-            <i class="fab fa-discord"></i> Join Discord
-        </a>
-    </div>
-</section>
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/home.js') }}" defer></script>
 {% endblock %}
